@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#e2763b">
-<title>Quỹ vui gia đình</title>
+<title>QUỸ CÁ NGỰA VUI GIA ĐÌNH</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -26,12 +26,18 @@ button{font:inherit;cursor:pointer}
 [data-theme=night] .blob{opacity:.12}
 /* hero */
 .hero{position:relative;border-radius:30px;padding:26px 24px 22px;color:#fff;background:linear-gradient(135deg,#ffb35f,#e2763b 55%,#c4502d);box-shadow:var(--shadow);overflow:hidden}
-.hero:after{content:"🏡";position:absolute;right:-8px;bottom:-26px;font-size:130px;opacity:.16;transform:rotate(-8deg)}
-.hero h1{font-size:clamp(28px,6vw,42px);font-weight:800;text-shadow:0 2px 0 rgba(0,0,0,.08)}
+.hero:after{content:"🐴";position:absolute;right:-6px;bottom:-30px;font-size:150px;opacity:.2;transform:scaleX(-1) rotate(-6deg)}
+.hero h1{font-size:clamp(22px,5.6vw,40px);font-weight:800;letter-spacing:.5px;padding-right:46px;text-shadow:0 2px 0 rgba(0,0,0,.08)}
 .hero p{margin:6px 0 14px;opacity:.95;font-size:15px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{background:rgba(255,255,255,.22);backdrop-filter:blur(4px);border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:999px;padding:6px 13px;font-size:13.5px;font-weight:600;display:inline-flex;gap:6px;align-items:center}
 .chip small{font-weight:500;opacity:.85}
+.horses{display:flex;gap:12px;flex-wrap:wrap;margin:4px 0 16px;position:relative;z-index:2}
+.hs{display:flex;flex-direction:column;align-items:center;gap:3px;animation:trot 1.7s ease-in-out infinite}
+.hp{width:58px;height:58px;border-radius:50%;background:#fffaf0;border:4px solid var(--c);display:grid;place-items:center;font-size:32px;box-shadow:0 8px 16px -8px rgba(0,0,0,.45)}
+.hp span{display:block;transform:scaleX(-1)}
+.hs small{color:#fff;font-weight:700;font-size:12.5px;text-shadow:0 1px 2px rgba(0,0,0,.25)}
+@keyframes trot{50%{transform:translateY(-6px)}}
 .tools{position:absolute;top:14px;right:16px;z-index:3}
 .icon-btn{border:0;background:rgba(255,255,255,.25);color:#fff;width:38px;height:38px;border-radius:50%;font-size:18px}
 /* tab */
@@ -133,7 +139,7 @@ td.r{text-align:right;white-space:nowrap}
 .shake{animation:shake .4s}
 @keyframes shake{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
 .foot{text-align:center;color:var(--muted);font-size:13px;margin-top:20px}
-@media (prefers-reduced-motion:reduce){.deco i,.pl-btn.pulse,.cf{animation:none}.deco{display:none}}
+@media (prefers-reduced-motion:reduce){.hs,.deco i,.pl-btn.pulse,.cf{animation:none}.deco{display:none}}
 </style>
 </head>
 <body>
@@ -141,8 +147,9 @@ td.r{text-align:right;white-space:nowrap}
 <div class="wrap">
   <header class="hero">
     <div class="tools"><button class="icon-btn" data-act="theme" id="themeBtn" title="Chế độ sáng/tối" aria-label="Đổi giao diện sáng tối">🌙</button></div>
-    <h1 id="siteTitle">Quỹ vui gia đình</h1>
+    <h1 id="siteTitle">QUỸ CÁ NGỰA VUI GIA ĐÌNH</h1>
     <p id="greet">Chơi cho vui, quây quần bên nhau 💛</p>
+    <div class="horses" id="horseRow" aria-label="Các chú ngựa của cả nhà"></div>
     <div class="chips">
       <span class="chip">📅 <span id="todayTxt"></span></span>
       <span class="chip">👀 <span id="visits">…</span> <small id="visitsNote"></small></span>
@@ -229,7 +236,7 @@ function confetti(){
 /* ================= DỮ LIỆU ================= */
 var COLORS=['#e2763b','#c2506b','#3f9a8f','#7a6bd1','#d4a017','#4c8ed9','#8a9a3b','#c0704a'];
 var EMOJIS=['👨','👩','👧','👦','👴','👵','🧑','🧒','👶','🐶'];
-function def(){return {v:1,title:'Quỹ vui gia đình',buyin:1000000,
+function def(){return {v:1,title:'QUỸ CÁ NGỰA VUI GIA ĐÌNH',buyin:1000000,
   members:[{id:'m1',name:'Ba',emoji:'👨',color:COLORS[0]},{id:'m2',name:'Mẹ',emoji:'👩',color:COLORS[1]},{id:'m3',name:'Nhi',emoji:'👧',color:COLORS[2]}],
   tx:[],music:{tracks:[],current:0}};}
 function arr(x){return Array.isArray(x)?x:(x&&typeof x==='object'?Object.keys(x).map(function(k){return x[k];}):[]);}
@@ -242,7 +249,7 @@ function norm(s){
   var tx=arr(s.tx).filter(function(x){return x&&ids[sid(x.mid)]&&/^\d{4}-\d{2}-\d{2}$/.test(x.date)&&isFinite(+x.amt)&&+x.amt!==0;}).map(function(x){return {id:sid(x.id)||uid(),date:x.date,mid:sid(x.mid),type:x.type==='dep'?'dep':'res',amt:Math.round(+x.amt),note:String(x.note||'').slice(0,80),ts:+x.ts||0};});
   var mu=s.music&&typeof s.music==='object'?s.music:{};
   var tracks=arr(mu.tracks).filter(function(t){return t&&/^https?:\/\//i.test(String(t.url||''));}).map(function(t){return {title:String(t.title||'Bài nhạc').slice(0,60),url:String(t.url)};});
-  return {v:1,title:String(s.title||d.title).slice(0,50),buyin:Math.round(+s.buyin)||d.buyin,members:mem,tx:tx,music:{tracks:tracks,current:Math.max(0,Math.round(+mu.current)||0)}};
+  return {v:1,title:(!s.title||s.title==='Quỹ vui gia đình'?d.title:String(s.title)).slice(0,50),buyin:Math.round(+s.buyin)||d.buyin,members:mem,tx:tx,music:{tracks:tracks,current:Math.max(0,Math.round(+mu.current)||0)}};
 }
 var cfg={};try{cfg=JSON.parse(localStorage.getItem(CFG)||'{}')||{};}catch(e){cfg={};}
 function load(){try{var r=localStorage.getItem(STORE);if(r)return norm(JSON.parse(r));}catch(e){}return def();}
@@ -312,6 +319,7 @@ function renderPublic(){
   var c=calc(),tot=0,dep=0;
   S.members.forEach(function(m){tot+=c[m.id].dep+c[m.id].res;dep+=c[m.id].dep;});
   $('#pool').innerHTML='<div><small>Tổng đã nộp</small><b>'+fmt(dep)+'</b></div><div><small>Quỹ còn lại</small><b>'+fmt(tot)+'</b></div><div><small>Số thành viên</small><b>'+S.members.length+' người</b></div>';
+  $('#horseRow').innerHTML=S.members.map(function(m,i){return '<div class="hs" style="--c:'+m.color+';animation-delay:-'+(i*0.35)+'s"><div class="hp"><span>🐴</span></div><small>'+esc(m.name)+'</small></div>';}).join('');
   var lead=null,mx=-Infinity,tie=false;
   if(S.tx.length)S.members.forEach(function(m){var b=c[m.id].dep+c[m.id].res;if(b>mx){mx=b;lead=m.id;tie=false;}else if(b===mx)tie=true;});
   var cards=S.members.map(function(m){
@@ -662,7 +670,7 @@ document.addEventListener('click',function(e){
 (function(){
   var t='';try{t=localStorage.getItem('qv_theme')||'';}catch(e){}
   if(t==='night'){document.documentElement.dataset.theme='night';$('#themeBtn').textContent='☀️';}
-  var hs='';['💛','🧡','🌼','🏡','🍊','✨','🌸','💛'].forEach(function(h,i){hs+='<i style="left:'+(6+i*12)+'%;font-size:'+(18+(i%3)*8)+'px;animation-duration:'+(16+i*3)+'s;animation-delay:-'+(i*4)+'s">'+h+'</i>';});
+  var hs='';['🐴','🧡','🌼','🏇','🍊','✨','🐎','💛'].forEach(function(h,i){hs+='<i style="left:'+(6+i*12)+'%;font-size:'+(18+(i%3)*8)+'px;animation-duration:'+(16+i*3)+'s;animation-delay:-'+(i*4)+'s">'+h+'</i>';});
   $('#decoHearts').innerHTML=hs;
   P.i=Math.min(S.music.current||0,P.list().length-1);
   applyTitle();renderHero();renderPublic();renderAdmin();P.ui();
