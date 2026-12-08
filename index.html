@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#e2763b">
 <title>QUỸ CÁ NGỰA VUI GIA ĐÌNH</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -85,10 +85,15 @@ label{font-size:13px;font-weight:600;color:var(--muted);display:block}
 .it .d{color:var(--muted);font-size:12.5px;min-width:44px}
 .it .who{flex:1}
 .it .am{font-weight:700;white-space:nowrap}
-.pool{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:14px}
-.pool div{background:rgba(255,255,255,.2);border-radius:16px;padding:10px 14px;border:1px solid rgba(255,255,255,.25)}
-.pool small{display:block;opacity:.9;font-size:12px}
-.pool b{font-family:"Baloo 2",sans-serif;font-size:21px}
+.fund{background:#fffaf0;color:#3d2b1f;border-radius:22px;padding:14px 18px 15px;margin:4px 0 14px;box-shadow:0 14px 28px -14px rgba(90,40,10,.65);border:3px solid #ffd98a;position:relative;z-index:2}
+.fund .fl{display:block;font-size:13px;font-weight:700;letter-spacing:.6px;color:#a8541f}
+.fund .fn{display:block;font-family:"Baloo 2",sans-serif;font-weight:800;font-size:clamp(38px,12.5vw,64px);line-height:1.05;color:#c4502d;margin:2px 0;word-break:break-word}
+.fund .fc{display:block;font-size:14px;color:#6b4d38;font-weight:600}
+.fund .fc em{font-style:normal;color:#cf4d66;font-weight:700}
+.pool{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 12px;position:relative;z-index:2}
+.pool div{background:rgba(255,255,255,.2);border-radius:14px;padding:8px 10px;border:1px solid rgba(255,255,255,.25);min-width:0}
+.pool small{display:block;opacity:.92;font-size:11.5px;line-height:1.25}
+.pool b{font-family:"Baloo 2",sans-serif;font-size:clamp(12.5px,3.7vw,18px);white-space:nowrap}
 /* admin */
 .lock{text-align:center;max-width:420px;margin:30px auto}
 .lock .big{font-size:56px}
@@ -138,6 +143,26 @@ td.r{text-align:right;white-space:nowrap}
 @keyframes fall{to{transform:translateY(105vh) rotate(360deg);opacity:.2}}
 .shake{animation:shake .4s}
 @keyframes shake{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+.wrap{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
+#player{bottom:calc(14px + env(safe-area-inset-bottom))}
+@media(max-width:560px){
+ .wrap{padding:10px 10px calc(120px + env(safe-area-inset-bottom))}
+ .hero{padding:20px 16px 16px;border-radius:24px}
+ .hero h1{padding-right:44px}
+ .card{padding:15px;border-radius:20px}
+ .card h2{font-size:20px}
+ .inp,input[type=date],select{font-size:16px;min-height:46px}
+ .btn{min-height:46px}
+ .btn.sm{min-height:40px}
+ .row{gap:10px}.row .btn{flex:1 1 auto}
+ .tab{padding:12px 6px;font-size:14.5px}
+ .bal{font-size:28px}
+ .hp{width:50px;height:50px;font-size:28px}
+ .horses{gap:10px}
+ .chip{font-size:12.5px;padding:5px 11px}
+ table{font-size:13px}
+ #toast{bottom:calc(92px + env(safe-area-inset-bottom))}
+}
 .foot{text-align:center;color:var(--muted);font-size:13px;margin-top:20px}
 @media (prefers-reduced-motion:reduce){.hs,.deco i,.pl-btn.pulse,.cf{animation:none}.deco{display:none}}
 </style>
@@ -149,12 +174,14 @@ td.r{text-align:right;white-space:nowrap}
     <div class="tools"><button class="icon-btn" data-act="theme" id="themeBtn" title="Chế độ sáng/tối" aria-label="Đổi giao diện sáng tối">🌙</button></div>
     <h1 id="siteTitle">QUỸ CÁ NGỰA VUI GIA ĐÌNH</h1>
     <p id="greet">Chơi cho vui, quây quần bên nhau 💛</p>
+    <div class="fund" id="fund" aria-live="polite"></div>
     <div class="horses" id="horseRow" aria-label="Các chú ngựa của cả nhà"></div>
+    <div class="pool" id="pool"></div>
     <div class="chips">
       <span class="chip">📅 <span id="todayTxt"></span></span>
       <span class="chip">👀 <span id="visits">…</span> <small id="visitsNote"></small></span>
     </div>
-    <div class="pool" id="pool"></div>
+    
   </header>
 
   <nav class="tabs" role="tablist">
@@ -316,9 +343,12 @@ function renderHero(){
 function renderPublic(){
   var days=allDays();
   if(!viewDate||!/^\d{4}-\d{2}-\d{2}$/.test(viewDate))viewDate=days.length?days[days.length-1]:today();
-  var c=calc(),tot=0,dep=0;
-  S.members.forEach(function(m){tot+=c[m.id].dep+c[m.id].res;dep+=c[m.id].dep;});
-  $('#pool').innerHTML='<div><small>Tổng đã nộp</small><b>'+fmt(dep)+'</b></div><div><small>Quỹ còn lại</small><b>'+fmt(tot)+'</b></div><div><small>Số thành viên</small><b>'+S.members.length+' người</b></div>';
+  var c=calc(),dep=0,wins=0;
+  S.members.forEach(function(m){dep+=c[m.id].dep;});
+  S.tx.forEach(function(x){if(x.type==='res'&&x.amt>0)wins+=x.amt;});
+  var fund=dep-wins;
+  $('#fund').innerHTML='<span class="fl">💰 TỔNG QUỸ CÒN LẠI</span><span class="fn">'+fmt(fund)+'</span><span class="fc">'+fmt(dep)+' tổng thu'+(wins?' <em>− '+fmt(wins)+'</em> tiền người thắng nhận':'')+'</span>';
+  $('#pool').innerHTML='<div><small>Tổng thu</small><b>'+fmt(dep)+'</b></div><div><small>Người thắng đã nhận</small><b>'+fmt(wins)+'</b></div><div><small>Thành viên</small><b>'+S.members.length+' người</b></div>';
   $('#horseRow').innerHTML=S.members.map(function(m,i){return '<div class="hs" style="--c:'+m.color+';animation-delay:-'+(i*0.35)+'s"><div class="hp"><span>🐴</span></div><small>'+esc(m.name)+'</small></div>';}).join('');
   var lead=null,mx=-Infinity,tie=false;
   if(S.tx.length)S.members.forEach(function(m){var b=c[m.id].dep+c[m.id].res;if(b>mx){mx=b;lead=m.id;tie=false;}else if(b===mx)tie=true;});
@@ -328,7 +358,7 @@ function renderPublic(){
     if(st>=2)badges+='<span class="badge">🔥 Thắng '+st+' ngày liền</span>';
     var dayTxt=o.has?'<span class="'+(o.dRes>=0?'win':'lose')+'">'+fmtS(o.dRes)+'</span>':'<span class="lbl">Không chơi</span>';
     return '<div class="mem" style="--c:'+m.color+'"><div class="top"><div class="av">'+esc(m.emoji)+'</div><div><div class="nm">'+esc(m.name)+'</div><div>'+badges+'</div></div></div>'
-      +'<div class="bal">'+fmt(bal)+'</div><div class="lbl">Còn lại trong quỹ</div>'
+      +'<div class="bal">'+fmt(bal)+'</div><div class="lbl">Số tiền còn lại</div>'
       +'<div class="kv"><span>Đã nộp</span><b>'+fmt(o.dep)+'</b></div>'
       +'<div class="kv"><span>Thắng/thua cộng dồn</span><b class="'+(o.res>=0?'win':'lose')+'">'+fmtS(o.res)+'</b></div>'
       +'<div class="kv"><span>Ngày '+dm(viewDate)+'</span>'+dayTxt+'</div></div>';
@@ -531,6 +561,12 @@ function buildSheets(state){
   var sd=0,sr=0;
   mem.forEach(function(m){var o=tot[m.id];sd+=o.dep;sr+=o.res;s1.push([m.name,{v:o.dep,s:2},{v:o.res,s:2},{v:o.dep+o.res,s:2}]);});
   s1.push([{v:'Tổng cộng',s:5},{v:sd,s:4},{v:sr,s:4},{v:sd+sr,s:4}]);
+  var swin=0;tx.forEach(function(x){if(x.type==='res'&&x.amt>0)swin+=x.amt;});
+  s1.push([]);
+  s1.push([{v:'TỔNG QUỸ',s:5}]);
+  s1.push(['Tổng tiền thu (đ)',{v:sd,s:2}]);
+  s1.push(['Tổng tiền người thắng nhận (đ)',{v:swin,s:2}]);
+  s1.push([{v:'Quỹ còn lại = thu − tiền thắng (đ)',s:5},{v:sd-swin,s:4}]);
   var s2=[[H('STT'),H('Ngày'),H('Thành viên'),H('Loại'),H('Số tiền (đ)'),H('Ghi chú')]];
   tx.forEach(function(x,i){s2.push([i+1,dmy(x.date),name(x.mid),x.type==='dep'?'Nộp quỹ':(x.amt>0?'Thắng':'Thua'),{v:x.amt,s:2},x.note||'']);});
   var days=[],seen={};tx.forEach(function(x){if(!seen[x.date]){seen[x.date]=1;days.push(x.date);}});days.sort();
@@ -538,7 +574,7 @@ function buildSheets(state){
   var s3=[h3],run={};mem.forEach(function(m){run[m.id]=0;});
   days.forEach(function(d){var row=[dmy(d)];mem.forEach(function(m){var dp=0,rs=0;tx.forEach(function(x){if(x.mid===m.id&&x.date===d){if(x.type==='dep')dp+=x.amt;else rs+=x.amt;}});run[m.id]+=dp+rs;row.push({v:dp,s:2},{v:rs,s:2},{v:run[m.id],s:2});});s3.push(row);});
   var w3=[12];mem.forEach(function(){w3.push(16,20,16);});
-  return [{name:'Tổng hợp',rows:s1,widths:[22,20,26,18]},{name:'Chi tiết giao dịch',rows:s2,widths:[7,13,18,12,16,34],freeze:1},{name:'Theo ngày',rows:s3,widths:w3,freeze:1}];
+  return [{name:'Tổng hợp',rows:s1,widths:[34,20,26,18]},{name:'Chi tiết giao dịch',rows:s2,widths:[7,13,18,12,16,34],freeze:1},{name:'Theo ngày',rows:s3,widths:w3,freeze:1}];
 }
 /*XLSX-END*/
 function download(blob,name){
